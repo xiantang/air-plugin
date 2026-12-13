@@ -1,29 +1,19 @@
 <idea-plugin>
     <id>com.github.xiantang.airplugin</id>
-    <name>air</name>
-    <vendor>xiantang</vendor>
-
-    <!-- Product and plugin compatibility requirements -->
-    <!-- https://www.jetbrains.org/intellij/sdk/docs/basics/getting_started/plugin_compatibility.html -->
+    <name>Air</name>
+    <vendor url="https://github.com/xiantang/air-plugin">xiantang</vendor>
+    <description><![CDATA[
+        Attach the Go debugger to a local process managed by Air and reattach after rebuilds.
+        Requires an Air status endpoint at http://localhost:6788.
+        Start the server and select Run | Attach to Air.
+    ]]></description>
     <depends>com.intellij.modules.platform</depends>
-<!--    <depends>com.intellij.modules.java</depends>-->
-    <extensions defaultExtensionNs="com.intellij">
-        <applicationService serviceImplementation="com.github.xiantang.airplugin.services.MyApplicationService"/>
-        <projectService serviceImplementation="com.github.xiantang.airplugin.services.MyProjectService"/>
-    </extensions>
-
-    <projectListeners>
-        <listener class="com.github.xiantang.airplugin.listeners.MyProjectManagerListener"
-                  topic="com.intellij.openapi.project.ProjectManagerListener"/>
-    </projectListeners>
+    <depends>com.intellij.modules.xdebugger</depends>
+    <depends>org.jetbrains.plugins.go</depends>
     <actions>
-<!--        <action id="org.intellij.sdk.action.PopupDialogAction" class="com.github.xiantang.airplugin.action.PopupDialogAction"-->
-<!--                text="Pop Dialog Action" description="SDK action example">-->
-<!--            <add-to-group group-id="ToolsMenu" anchor="first"/>-->
-<!--        </action>-->
         <action id="com.github.xiantang.airplugin.action.AirAttachToProcessAction"
                 class="com.github.xiantang.airplugin.action.AirAttachToProcessAction" text="Attach to Air">
-            <add-to-group group-id="RunnerActions"/>
+            <add-to-group group-id="RunMenu" anchor="last"/>
         </action>
     </actions>
 </idea-plugin>

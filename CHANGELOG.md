@@ -1,7 +1,7 @@
-<!-- Keep a Changelog guide -> https://keepachangelog.com -->
+# Air changelog
 
-# air-plugin Changelog
+## 0.1.0
 
-## [Unreleased]
-### Added
-- Initial scaffold created from [IntelliJ Platform Plugin Template](https://github.com/JetBrains/intellij-platform-plugin-template)
+- Rebuilt for GoLand and IntelliJ IDEA with the Go plugin, starting at build 251.
+- Added installable ZIP artifacts to CI and GitHub releases.
+- Updated Run → Attach to Air to monitor child processes in the background.

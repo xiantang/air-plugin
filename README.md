@@ -1,41 +1,36 @@
-# air-plugin
+# Air
 
-![Build](https://github.com/xiantang/air-plugin/workflows/Build/badge.svg)
-[![Version](https://img.shields.io/jetbrains/plugin/v/PLUGIN_ID.svg)](https://plugins.jetbrains.com/plugin/PLUGIN_ID)
-[![Downloads](https://img.shields.io/jetbrains/plugin/d/PLUGIN_ID.svg)](https://plugins.jetbrains.com/plugin/PLUGIN_ID)
+Attach the Go debugger to a local process managed by Air and reattach when Air starts a new child process.
 
-## Template ToDo list
-- [x] Create a new [IntelliJ Platform Plugin Template][template] project.
-- [x] Verify the [pluginGroup](/gradle.properties), [plugin ID](/src/main/resources/META-INF/plugin.xml) and [sources package](/src/main/kotlin).
-- [x] Review the [Legal Agreements](https://plugins.jetbrains.com/docs/marketplace/legal-agreements.html).
-- [ ] [Publish a plugin manually](https://www.jetbrains.org/intellij/sdk/docs/basics/getting_started/publishing_plugin.html) for the first time.
-- [ ] Set the Plugin ID in the above README badges.
-- [ ] Set the [Deployment Token](https://plugins.jetbrains.com/docs/marketplace/plugin-upload.html).
-- [ ] Click the <kbd>Watch</kbd> button on the top of the [IntelliJ Platform Plugin Template][template] to be notified about releases containing new features and fixes.
+## Install
 
-<!-- Plugin description -->
-This Fancy IntelliJ Platform Plugin is going to be your implementation of the brilliant ideas that you have.
+Use GoLand or IntelliJ IDEA with the [Go plugin](https://plugins.jetbrains.com/plugin/9568-go) enabled. The minimum IDE build is 251 (2025.1). The build targets GoLand 2025.1.3.
 
-This specific section is a source for the [plugin.xml](/src/main/resources/META-INF/plugin.xml) file which will be
-extracted by the [Gradle](/build.gradle.kts) during the build process.
+Install from disk even if Marketplace search returns no results.
 
-To keep everything working, do not remove `<!-- ... -->` sections. 
-<!-- Plugin description end -->
+1. Download the `air-plugin-<version>.zip` **release asset** from [Releases](https://github.com/xiantang/air-plugin/releases) if available. GitHub's **Source code** archives cannot be installed. If there is no release asset, build from source below or download the `air-plugin` artifact from a successful [Build run](https://github.com/xiantang/air-plugin/actions/workflows/build.yml). Extract the GitHub Actions wrapper archive once to get the plugin ZIP.
+2. Open **Settings → Plugins → ⚙ → Install Plugin from Disk** and choose the intact plugin ZIP.
+3. Restart if prompted. Check that **Air** and **Go** are enabled under **Installed**.
 
-## Installation
+## Use
 
-- Using IDE built-in plugin system:
-  
-  <kbd>Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search for "air-plugin"</kbd> >
-  <kbd>Install Plugin</kbd>
-  
-- Manually:
+Start your Go application with an Air setup that exposes the status API at `http://localhost:6788`. The plugin requires this API in addition to file watching. Check it with `curl http://localhost:6788`.
 
-  Download the [latest release](https://github.com/xiantang/air-plugin/releases/latest) and install it manually using
-  <kbd>Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
+- GET must return JSON such as `{"state":"running","pid":123}`, where the PID is the parent of the Go process.
+- POST acknowledges an attachment and must return status JSON. A `dead` state stops monitoring.
 
+Choose **Run → Attach to Air**. The plugin checks every two seconds for a debuggable child. Choose **Run → Stop Monitoring Air** to stop monitoring. If attachment fails, check that the child appears in the IDE's **Attach to Process** dialog.
 
----
-Plugin based on the [IntelliJ Platform Plugin Template][template].
+## Build from source
 
-[template]: https://github.com/JetBrains/intellij-platform-plugin-template
+Set `JAVA_HOME` to a JDK 21 installation. The Gradle wrapper downloads GoLand and its bundled Go plugin on the first build.
+
+```sh
+./gradlew check buildPlugin verifyPluginStructure
+```
+
+On Windows use `gradlew.bat`. Install the ZIP from `build/distributions/`.
+
+## Release
+
+Update `pluginVersion` in `gradle.properties` before tagging. Publishing a GitHub release triggers the release workflow, which builds and attaches the installable ZIP. For Marketplace distribution, submit the first ZIP through the [JetBrains Marketplace developer portal](https://plugins.jetbrains.com/developers). Configure the repository secret `PUBLISH_TOKEN` for subsequent stable releases.
